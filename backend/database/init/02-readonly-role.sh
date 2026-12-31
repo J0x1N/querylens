@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-: "${QUERYLENS_DB_PASSWORD:?QUERYLENS_DB_PASSWORD es obligatorio}"
+: "${QUERYLENS_DB_PASSWORD:?QUERYLENS_DB_PASSWORD is required}"
 
 psql --set=ON_ERROR_STOP=1 \
   --username "$POSTGRES_USER" \

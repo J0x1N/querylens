@@ -1,9 +1,8 @@
-import type { AnalyzeResult } from "../types";
+import type { CompletedAnalysis } from "../types";
 import { formatMilliseconds, formatNumber, formatTotalTime } from "../utils/format";
 
 interface MetricsPanelProps {
-  query: string;
-  result: AnalyzeResult | null;
+  analysis: CompletedAnalysis | null;
 }
 
 function getQueryType(query: string): string {
@@ -25,10 +24,11 @@ function Metric({ label, value, detail, highlight = false }: {
   );
 }
 
-export function MetricsPanel({ query, result }: MetricsPanelProps) {
-  const queryType = result ? getQueryType(query) : "Not available";
+export function MetricsPanel({ analysis }: MetricsPanelProps) {
+  const result = analysis?.result ?? null;
+  const queryType = analysis ? getQueryType(analysis.query) : "Not available";
   const estimatedRows = result?.root.estimated_rows ?? null;
-  const actualRows = result?.root.actual_rows ?? null;
+  const actualRows = result?.root.total_rows ?? null;
   const rowsValue = result ? formatNumber(actualRows) : "Not available";
 
   return (

@@ -1,35 +1,33 @@
-import { useCallback, useEffect, useState } from "react";
-import { analyzeQuery, fetchHealth } from "./api";
-import { DatabaseSchemaPanel } from "./components/DatabaseSchemaPanel";
-import { ExecutionPlan } from "./components/ExecutionPlan";
-import { QueryAnalyzer } from "./components/QueryAnalyzer";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { analyzeQuery, errorMessage, fetchHealth, fetchLab, fetchSchema } from "./api";
 import { Sidebar } from "./components/Sidebar";
 import { TopBar, type ConnectionState } from "./components/TopBar";
-import { VisualFlowPanel } from "./components/VisualFlowPanel";
-import type { AnalyzeResult, ApiHealth } from "./types";
-
-const SAMPLE_QUERY = `-- Top products by revenue over the last 3 months
-SELECT
-  p.id,
-  p.name,
-  p.category,
-  SUM(s.quantity) AS total_quantity,
-  ROUND(SUM(s.quantity * s.unit_price), 2) AS total_revenue
-FROM sales AS s
-JOIN products AS p ON p.id = s.product_id
-WHERE s.sold_at >= CURRENT_DATE - INTERVAL '3 months'
-GROUP BY p.id, p.name, p.category
-ORDER BY total_revenue DESC
-LIMIT 10;`;
+import { EXAMPLE_QUERIES } from "./examples";
+import { useHashRoute } from "./hooks/useHashRoute";
+import { usePreferences } from "./hooks/usePreferences";
+import { useRemote } from "./hooks/useRemote";
+import type { ApiHealth, CompletedAnalysis, IndexSuggestion } from "./types";
+import { AnalyzerView } from "./views/AnalyzerView";
+import { BenchmarksView } from "./views/BenchmarksView";
+import { ExperimentsView, type ExperimentDraft } from "./views/ExperimentsView";
+import { SavedQueriesView } from "./views/SavedQueriesView";
+import { SchemaView } from "./views/SchemaView";
+import { SettingsView } from "./views/SettingsView";
 
 function App() {
-  const [query, setQuery] = useState(SAMPLE_QUERY);
-  const [result, setResult] = useState<AnalyzeResult | null>(null);
+  const [route, navigate] = useHashRoute();
+  const [preferences, setPreferences] = usePreferences();
+  const [query, setQuery] = useState(EXAMPLE_QUERIES[0].query);
+  const [analysis, setAnalysis] = useState<CompletedAnalysis | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  const [draft, setDraft] = useState<ExperimentDraft | null>(null);
   const [health, setHealth] = useState<ApiHealth | null>(null);
   const [connectionState, setConnectionState] = useState<ConnectionState>("checking");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const { data: schema, error: schemaError, reload: reloadSchema } = useRemote(fetchSchema);
+  const { data: lab, error: labError, reload: reloadLab } = useRemote(fetchLab);
 
   const checkHealth = useCallback(async () => {
     try {
@@ -48,21 +46,46 @@ function App() {
     return () => window.clearInterval(timer);
   }, [checkHealth]);
 
-  async function handleAnalyze() {
+  // Recover the metadata when the database comes back after a failure.
+  useEffect(() => {
+    if (connectionState !== "connected") return;
+    if (schemaError) void reloadSchema();
+    if (labError) void reloadLab();
+    // Only a connection change should trigger another attempt.
+  }, [connectionState]);
+
+  const handleAnalyze = useCallback(async () => {
     setRunning(true);
     setError(null);
-    setResult(null);
+    setAnalysis(null);
+    setSelectedId(null);
     try {
-      setResult(await analyzeQuery(query));
+      setAnalysis({ query, result: await analyzeQuery(query) });
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "The query could not be analyzed.");
+      setError(errorMessage(caught));
     } finally {
       setRunning(false);
     }
+  }, [query]);
+
+  function openInAnalyzer(nextQuery: string) {
+    setQuery(nextQuery);
+    setAnalysis(null);
+    setSelectedId(null);
+    setError(null);
+    navigate("analyzer");
+  }
+
+  function testIndex(testedQuery: string, suggestion: IndexSuggestion) {
+    setDraft({ query: testedQuery, ...suggestion });
+    navigate("experiments");
   }
 
   return (
-    <div className="app-shell min-h-screen w-full overflow-x-hidden">
+    <div
+      className="app-shell min-h-screen w-full"
+      style={{ "--editor-font-size": `${preferences.editorFontSize}px` } as CSSProperties}
+    >
       <TopBar
         connectionState={connectionState}
         health={health}
@@ -70,29 +93,49 @@ function App() {
       />
       <div className="workspace-frame">
         <Sidebar
+          route={route}
+          onNavigate={(next) => {
+            // Opening the page from the menu starts from the current query.
+            if (next === "experiments") setDraft(null);
+            setMobileSidebarOpen(false);
+            navigate(next);
+          }}
           connectionState={connectionState}
           health={health}
+          schema={schema}
           mobileOpen={mobileSidebarOpen}
           onClose={() => setMobileSidebarOpen(false)}
         />
         <main className="dashboard" id="workspace">
-          <div className="dashboard-grid">
-            <QueryAnalyzer
+          {route === "analyzer" && (
+            <AnalyzerView
               query={query}
               onQueryChange={setQuery}
-              result={result}
+              analysis={analysis}
               error={error}
               running={running}
-              onAnalyze={() => void handleAnalyze()}
+              onAnalyze={handleAnalyze}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              schema={schema}
+              schemaError={schemaError}
+              wrapLines={preferences.wrapLines}
+              onTestIndex={testIndex}
             />
-            <DatabaseSchemaPanel />
-            <ExecutionPlan
-              result={result}
-              error={error}
-              running={running}
+          )}
+          {route === "saved" && <SavedQueriesView onOpen={openInAnalyzer} />}
+          {route === "experiments" && (
+            <ExperimentsView
+              lab={lab}
+              labError={labError}
+              draft={draft ?? { query, table: "sales", columns: [] }}
+              wrapLines={preferences.wrapLines}
+              onOpenQuery={openInAnalyzer}
             />
-            <VisualFlowPanel />
-          </div>
+          )}
+          {route === "benchmarks" && <BenchmarksView lab={lab} labError={labError} initialQuery={query} wrapLines={preferences.wrapLines} />}
+          {route === "schema" && <SchemaView schema={schema} error={schemaError} onOpenQuery={openInAnalyzer} />}
+          {route === "settings" && <SettingsView preferences={preferences} onPreferencesChange={setPreferences} health={health} />}
           <footer className="dashboard-footer">
             <span>QUERYLENS <i /> POSTGRESQL QUERY ANALYSIS</span>
             <span>Read-only queries <i /> 10 second execution limit</span>

@@ -24,6 +24,9 @@ __pycache__/
 coverage.xml
 htmlcov/
 
+# Local application data
+/backend/data/
+
 # Local editor and machine files
 .DS_Store
 Thumbs.db

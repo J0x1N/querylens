@@ -1,27 +1,27 @@
-import type { ApiHealth } from "../types";
+import type { Route } from "../hooks/useHashRoute";
+import type { ApiHealth, DatabaseSchema } from "../types";
+import { formatNumber } from "../utils/format";
 import type { ConnectionState } from "./TopBar";
 import { Icon, type IconName } from "./Icon";
 
 interface SidebarProps {
+  route: Route;
+  onNavigate: (route: Route) => void;
   connectionState: ConnectionState;
   health: ApiHealth | null;
+  schema: DatabaseSchema | null;
   mobileOpen: boolean;
   onClose: () => void;
 }
 
-const workspaceItems: Array<{
-  label: string;
-  icon: IconName;
-  active?: boolean;
-}> = [
-  { label: "Query Analyzer", icon: "query", active: true },
-  { label: "Saved Queries", icon: "saved" },
-  { label: "Experiments", icon: "experiment" },
-  { label: "Schema", icon: "schema" },
-  { label: "Settings", icon: "settings" },
+const workspaceItems: Array<{ label: string; icon: IconName; route: Route }> = [
+  { label: "Query Analyzer", icon: "query", route: "analyzer" },
+  { label: "Saved Queries", icon: "saved", route: "saved" },
+  { label: "Experiments", icon: "experiment", route: "experiments" },
+  { label: "Benchmarks", icon: "benchmark", route: "benchmarks" },
+  { label: "Schema", icon: "schema", route: "schema" },
+  { label: "Settings", icon: "settings", route: "settings" },
 ];
-
-const demoTables = ["products", "sales"];
 
 function connectionStatusText(state: ConnectionState) {
   if (state === "connected") return "Connected";
@@ -30,8 +30,11 @@ function connectionStatusText(state: ConnectionState) {
 }
 
 export function Sidebar({
+  route,
+  onNavigate,
   connectionState,
   health,
+  schema,
   mobileOpen,
   onClose,
 }: SidebarProps) {
@@ -58,17 +61,14 @@ export function Sidebar({
           <nav className="workspace-nav" aria-label="Workspace">
             {workspaceItems.map((item) => (
               <button
-                className={`sidebar-item${item.active ? " sidebar-item--active" : " sidebar-item--pending"}`}
-                key={item.label}
+                className={`sidebar-item${item.route === route ? " sidebar-item--active" : ""}`}
+                key={item.route}
                 type="button"
-                disabled={!item.active}
-                aria-current={item.active ? "page" : undefined}
-                title={item.active ? item.label : `${item.label} is planned`}
-                onClick={item.active ? onClose : undefined}
+                aria-current={item.route === route ? "page" : undefined}
+                onClick={() => onNavigate(item.route)}
               >
                 <Icon name={item.icon} size={17} />
                 <span className="sidebar-item-label">{item.label}</span>
-                {!item.active && <span className="sidebar-soon">Soon</span>}
               </button>
             ))}
           </nav>
@@ -77,10 +77,10 @@ export function Sidebar({
         <div className="sidebar-section sidebar-database-section">
           <p className="sidebar-section-title">Demo Database</p>
           <div className="sidebar-table-list" aria-label="Demo database tables">
-            {demoTables.map((table) => (
-              <div className="sidebar-table" key={table} title={table}>
+            {schema?.tables.map((table) => (
+              <div className="sidebar-table" key={table.name}>
                 <Icon name="table" size={16} />
-                <span>{table}</span>
+                <span>{table.name}<small>about {formatNumber(table.estimated_rows)} rows</small></span>
               </div>
             ))}
           </div>
@@ -93,7 +93,10 @@ export function Sidebar({
             <span>{connectionStatusText(connectionState)}</span>
           </div>
           {connectionState === "connected" && health?.database_name && (
-            <p className="sidebar-database-name">{health.database_name}</p>
+            <p className="sidebar-database-name">
+              {health.database_name}
+              <br />PostgreSQL {health.postgres_version}
+            </p>
           )}
           {connectionState === "disconnected" && (
             <p className="sidebar-status-note">The API health check failed.</p>

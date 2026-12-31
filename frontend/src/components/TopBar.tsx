@@ -26,7 +26,7 @@ export function TopBar({ connectionState, health, onOpenSidebar }: TopBarProps) 
       >
         <Icon name="menu" size={20} />
       </button>
-      <a className="brand" href="#workspace" aria-label="QueryLens home">
+      <a className="brand" href="#/analyzer" aria-label="QueryLens home">
         <span className="brand-mark"><Icon name="database" size={25} /></span>
         <span className="brand-name">QueryLens</span>
       </a>
