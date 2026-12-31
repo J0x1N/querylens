@@ -1,6 +1,6 @@
-# QueryLens — Pending Features
+# QueryLens — Roadmap
 
-Phase 1 is complete. The current implementation includes the Phase 2.1 main interface; later work remains pending. This file outlines the roadmap and records prior verification.
+All planned phases are complete. This file records what each phase delivered and how it was verified.
 
 ## Phase 1.5 — Verification and stabilization (2026-10-30)
 
@@ -26,38 +26,43 @@ Local port 5432 was already in use by another PostgreSQL instance, so verificati
 - [x] Schema and flow panels are marked as pending without drawing fictitious structures.
 - [x] Verified the frontend build, Docker Compose, and live analysis flow; checked desktop and mobile views for horizontal overflow.
 
-## Phase 2.2 — Schema explorer and advanced visual analysis
+## Phase 2.2 — Schema explorer and advanced visual analysis (2026-12-31)
 
-- [ ] Secure endpoint for retrieving the demo database's actual schema.
-- [ ] Table and relationship explorer based on actual metadata.
-- [ ] Selection and navigation between plan nodes.
-- [ ] Identification of potentially expensive operations using explainable rules.
-- [ ] Detailed per-node metrics and buffer context.
-- [ ] Explanations of PostgreSQL operations and strategies.
+- [x] Secure endpoint for retrieving the demo database's actual schema.
+- [x] Table and relationship explorer based on actual metadata.
+- [x] Selection and navigation between plan nodes.
+- [x] Identification of potentially expensive operations using explainable rules.
+- [x] Detailed per-node metrics and buffer context.
+- [x] Explanations of PostgreSQL operations and strategies.
 
-## Phase 2.3 — Visual execution flow
+## Phase 2.3 — Visual execution flow (2026-12-31)
 
-- [ ] Interactive diagram generated exclusively from the actual plan received.
-- [ ] Navigation between diagram nodes and the execution tree.
+- [x] Interactive diagram generated exclusively from the actual plan received.
+- [x] Navigation between diagram nodes and the execution tree.
 
-## Phase 3 — Optimization experiments
+## Phase 3 — Optimization experiments (2026-12-31)
 
-- [ ] Create and clean up temporary indexes in isolated test environments.
-- [ ] Compare results before and after applying an optimization.
-- [ ] Experiment history.
-- [ ] Visual comparison of execution plans.
+- [x] Create and clean up temporary indexes in an isolated lab database.
+- [x] Compare results before and after applying an optimization.
+- [x] Experiment history.
+- [x] Visual comparison of execution plans.
 
-## Phase 4 — Reproducible benchmarks
+## Phase 4 — Reproducible benchmarks (2026-12-31)
 
-- [ ] Run queries repeatedly with controlled parameters.
-- [ ] Performance, variability, and distribution statistics.
-- [ ] Compare different volumes of fictitious data.
-- [ ] Export benchmark results and configuration.
+- [x] Run queries repeatedly with controlled parameters.
+- [x] Performance, variability, and distribution statistics.
+- [x] Compare different volumes of fictitious data.
+- [x] Export benchmark results and configuration.
 
-## Phase 5 — Product improvements
+## Phase 5 — Product improvements (2026-12-31)
 
-- [ ] Save queries and experiments.
-- [ ] Import and export reproducible scenarios.
-- [ ] Recommendations based on rules and plan evidence.
-- [ ] Improvements to the interface, accessibility, and user experience.
+- [x] Save queries and experiments.
+- [x] Import and export reproducible scenarios.
+- [x] Recommendations based on rules and plan evidence.
+- [x] Improvements to the interface, accessibility, and user experience.
 
+## Ideas outside the roadmap
+
+- Connect to databases other than the demo.
+- Light theme.
+- Compare two saved experiments with each other.

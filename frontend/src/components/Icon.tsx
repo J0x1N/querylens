@@ -1,13 +1,16 @@
-import { Database, FileText, Save, FlaskConical, Table2, Settings, Menu, X, Play, Clock, List, DollarSign, Network, Share2, ChartNoAxesCombined, Workflow, Code2, ClipboardList, ChevronDown, ChevronRight, Expand, Shrink, Scan, GitMerge, Sigma, ListFilter, PanelTop, Ellipsis, type LucideIcon } from "lucide-react";
+import { AlignLeft, BookmarkPlus, ChartNoAxesCombined, ChevronDown, ChevronRight, CircleAlert, ClipboardList, Clock, Code2, Database, Download, Ellipsis, Expand, FileText, FlaskConical, Gauge, GitMerge, Info, KeyRound, Lightbulb, List, ListFilter, Maximize, Menu, Minus, Network, PanelTop, Play, Plus, RotateCcw, Save, Scan, Settings, Share2, Shrink, Sigma, Table2, Trash2, TriangleAlert, Upload, Workflow, X, type LucideIcon } from "lucide-react";
 
 const icons = {
-  database: Database, query: FileText, saved: Save, experiment: FlaskConical,
+  database: Database, query: FileText, saved: Save, experiment: FlaskConical, benchmark: Gauge,
   table: Table2, settings: Settings, menu: Menu, close: X, play: Play,
-  clock: Clock, rows: List, cost: DollarSign, schema: Network, relationship: Share2,
-  execution: ChartNoAxesCombined, flow: Workflow, raw: Code2, results: ClipboardList,
+  clock: Clock, rows: List, schema: Network, relationship: Share2,
+  execution: ChartNoAxesCombined, flow: Workflow, raw: Code2, results: ClipboardList, findings: Lightbulb,
   chevronDown: ChevronDown, chevronRight: ChevronRight, expand: Expand, collapse: Shrink,
-  pending: Clock, scan: Scan, join: GitMerge, aggregate: Sigma, sort: ListFilter,
+  scan: Scan, join: GitMerge, aggregate: Sigma, sort: ListFilter,
   limit: PanelTop, other: Ellipsis,
+  format: AlignLeft, bookmark: BookmarkPlus, key: KeyRound, trash: Trash2, rerun: RotateCcw,
+  download: Download, upload: Upload, zoomIn: Plus, zoomOut: Minus, fit: Maximize,
+  info: Info, warning: TriangleAlert, critical: CircleAlert,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
